@@ -1,7 +1,16 @@
 package com.paymentreminder.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,14 +26,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,7 +65,6 @@ fun PaymentCard(
         PaymentStatus.PAID -> appColors.statusPaid
     }
 
-    val statusContainerColor = statusColor.copy(alpha = 0.12f)
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     if (showDeleteDialog && onDelete != null) {
@@ -94,7 +96,8 @@ fun PaymentCard(
         )
     }
 
-    ElevatedCard(
+    val selectedTint = if (isSelected) MaterialTheme.colorScheme.primary else null
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
@@ -103,12 +106,9 @@ fun PaymentCard(
                 },
                 onLongClick = { onLongPress?.invoke() }
             ),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surfaceContainerLow
-        )
+        tint = selectedTint
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -133,29 +133,22 @@ fun PaymentCard(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
-                        text = payment.invoiceNumber,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                SuggestionChip(
-                    onClick = {},
-                    label = {
+                    if (payment.invoiceNumber.isNotBlank()) {
                         Text(
-                            text = payment.status.name.replace("_", " "),
-                            style = MaterialTheme.typography.labelSmall
+                            text = payment.invoiceNumber,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    },
-                    colors = SuggestionChipDefaults.suggestionChipColors(
-                        containerColor = statusContainerColor,
-                        labelColor = statusColor
-                    ),
-                    border = null
+                    }
+                }
+                StatusPill(
+                    label = payment.status.name.replace("_", " ").lowercase()
+                        .replaceFirstChar { it.uppercase() },
+                    color = statusColor
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -167,46 +160,63 @@ fun PaymentCard(
                         text = DateUtils.formatCurrency(payment.amount),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Due: ${DateUtils.formatForDisplay(payment.dueDate)}",
+                        text = "Due ${DateUtils.formatForDisplay(payment.dueDate)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (!selectionMode) {
-                    Row {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (payment.status != PaymentStatus.PAID && onMarkPaid != null) {
-                            FilledTonalIconButton(onClick = onMarkPaid) {
-                                Icon(
-                                    Icons.Default.Check,
-                                    contentDescription = "Mark as Paid",
-                                    tint = appColors.statusPaid
-                                )
-                            }
+                            GlassIconButton(
+                                icon = Icons.Default.Check,
+                                contentDescription = "Mark as Paid",
+                                tint = appColors.statusPaid,
+                                onClick = onMarkPaid
+                            )
                         }
                         if (onEdit != null) {
-                            IconButton(onClick = onEdit) {
-                                Icon(
-                                    Icons.Default.Edit,
-                                    contentDescription = "Edit",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            GlassIconButton(
+                                icon = Icons.Default.Edit,
+                                contentDescription = "Edit",
+                                tint = MaterialTheme.colorScheme.primary,
+                                onClick = onEdit
+                            )
                         }
                         if (onDelete != null) {
-                            IconButton(onClick = { showDeleteDialog = true }) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = "Delete",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
+                            GlassIconButton(
+                                icon = Icons.Default.Delete,
+                                contentDescription = "Delete",
+                                tint = MaterialTheme.colorScheme.error,
+                                onClick = { showDeleteDialog = true }
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GlassIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(tint.copy(alpha = 0.14f))
+            .border(1.dp, tint.copy(alpha = 0.28f), CircleShape)
+            .clickable(onClick = onClick, role = Role.Button),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(20.dp))
     }
 }

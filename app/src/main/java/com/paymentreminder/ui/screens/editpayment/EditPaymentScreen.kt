@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -62,6 +61,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import com.paymentreminder.ui.components.GlassCard
+import com.paymentreminder.ui.components.GlassFieldShape
+import com.paymentreminder.ui.components.glassTextFieldColors
+import com.paymentreminder.ui.theme.LocalAppColors
 
 private enum class PickerPhase { NONE, DATE, TIME }
 
@@ -191,12 +196,12 @@ fun EditPaymentScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = Color.Transparent,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = Color.Transparent
     ) { padding ->
         Column(
             modifier = Modifier
@@ -211,6 +216,8 @@ fun EditPaymentScreen(
                 onValueChange = viewModel::updateVendorName,
                 label = { Text("Vendor Name") },
                 modifier = Modifier.fillMaxWidth(),
+                shape = GlassFieldShape,
+                colors = glassTextFieldColors(),
                 singleLine = true,
                 isError = uiState.vendorNameError != null,
                 supportingText = uiState.vendorNameError?.let { { Text(it) } }
@@ -221,6 +228,8 @@ fun EditPaymentScreen(
                 onValueChange = viewModel::updateInvoiceNumber,
                 label = { Text("Invoice Number (Optional)") },
                 modifier = Modifier.fillMaxWidth(),
+                shape = GlassFieldShape,
+                colors = glassTextFieldColors(),
                 singleLine = true
             )
 
@@ -230,6 +239,8 @@ fun EditPaymentScreen(
                 label = { Text("Amount (Optional)") },
                 prefix = { Text("\u20B9") },
                 modifier = Modifier.fillMaxWidth(),
+                shape = GlassFieldShape,
+                colors = glassTextFieldColors(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 isError = uiState.amountError != null,
@@ -239,6 +250,8 @@ fun EditPaymentScreen(
             OutlinedButton(
                 onClick = { showDueDatePicker = true },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = GlassFieldShape,
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = LocalAppColors.current.glassFillBottom),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
                     if (uiState.dueDateError != null) MaterialTheme.colorScheme.error
@@ -269,13 +282,8 @@ fun EditPaymentScreen(
             }
 
             // ── Notifications section ──────────────────────────────────────
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth(),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp, MaterialTheme.colorScheme.outlineVariant
-                )
-            ) {
-                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
 
                     // Header row
                     Row(
@@ -401,6 +409,7 @@ fun EditPaymentScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
+                shape = RoundedCornerShape(18.dp),
                 enabled = !uiState.isSaving,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,

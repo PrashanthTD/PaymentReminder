@@ -1,7 +1,6 @@
 package com.paymentreminder.ui.screens.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,13 +16,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.ui.graphics.Color
 import com.paymentreminder.ui.components.DashboardSummaryCards
+import com.paymentreminder.ui.components.GlassCard
+import com.paymentreminder.ui.components.GlassSectionTitle
+import com.paymentreminder.ui.components.LocalNavBarInset
 import com.paymentreminder.ui.components.PaymentCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,19 +44,19 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = Color.Transparent,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = Color.Transparent
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalNavBarInset.current),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             DashboardSummaryCards(
@@ -66,12 +68,7 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
             )
 
             if (uiState.urgentPayments.isNotEmpty()) {
-                Text(
-                    text = "Needs Attention",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                GlassSectionTitle("Needs attention", Modifier.padding(top = 4.dp))
                 uiState.urgentPayments.forEach { payment ->
                     PaymentCard(
                         payment = payment,
@@ -81,17 +78,15 @@ fun DashboardScreen(viewModel: DashboardViewModel = hiltViewModel()) {
             }
 
             if (uiState.urgentPayments.isEmpty() && uiState.totalCount == 0) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "No payments yet.\nAdd your first payment from the Payments tab.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 40.dp)
                     )
                 }
             }
