@@ -98,8 +98,6 @@ data class AppColors(
     val glowC: Color,
     val glassFillTop: Color,
     val glassFillBottom: Color,
-    val glassBorderLight: Color,
-    val glassBorderDark: Color,
     val glassBar: Color
 )
 
@@ -115,8 +113,6 @@ private val LightAppColors = AppColors(
     glowC = Color(0x00000000),
     glassFillTop = Color.White.copy(alpha = 0.72f),
     glassFillBottom = Color.White.copy(alpha = 0.46f),
-    glassBorderLight = Color.White.copy(alpha = 0.95f),
-    glassBorderDark = Color.White.copy(alpha = 0.30f),
     glassBar = Color.White.copy(alpha = 0.55f)
 )
 
@@ -132,8 +128,6 @@ private val DarkAppColors = AppColors(
     glowC = Color(0x00000000),
     glassFillTop = Color.White.copy(alpha = 0.13f),
     glassFillBottom = Color.White.copy(alpha = 0.05f),
-    glassBorderLight = Color.White.copy(alpha = 0.30f),
-    glassBorderDark = Color.White.copy(alpha = 0.06f),
     glassBar = Color(0xFF1A1E26).copy(alpha = 0.60f)
 )
 

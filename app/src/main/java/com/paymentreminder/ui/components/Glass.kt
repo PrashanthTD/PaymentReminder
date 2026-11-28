@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.paymentreminder.ui.theme.LocalAppColors
 
@@ -68,16 +67,10 @@ fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
     )
 }
 
-/** Modifier that turns any element into a frosted glass panel. */
-fun Modifier.glass(
-    fill: Brush,
-    border: Brush,
-    shape: Shape = GlassShape,
-    borderWidth: Dp = 1.dp
-): Modifier = this
+/** Modifier that turns any element into a frosted glass panel (no outline). */
+fun Modifier.glass(fill: Brush, shape: Shape = GlassShape): Modifier = this
     .clip(shape)
     .background(fill, shape)
-    .border(borderWidth, border, shape)
 
 @Composable
 fun Modifier.glass(shape: Shape = GlassShape, tint: Color? = null): Modifier {
@@ -87,14 +80,10 @@ fun Modifier.glass(shape: Shape = GlassShape, tint: Color? = null): Modifier {
     } else {
         Brush.linearGradient(listOf(tint.copy(alpha = 0.30f), tint.copy(alpha = 0.10f)))
     }
-    return glass(
-        fill = fill,
-        border = Brush.linearGradient(listOf(colors.glassBorderLight, colors.glassBorderDark)),
-        shape = shape
-    )
+    return glass(fill = fill, shape = shape)
 }
 
-/** Frosted card: translucent fill, light top-left edge, rounded corners. */
+/** Frosted card: translucent fill, rounded corners, no outline. */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -152,7 +141,7 @@ fun glassTextFieldColors(): TextFieldColors {
         focusedContainerColor = colors.glassFillTop,
         unfocusedContainerColor = colors.glassFillBottom,
         errorContainerColor = colors.glassFillBottom,
-        unfocusedBorderColor = colors.glassBorderLight,
+        unfocusedBorderColor = Color.Transparent,
         focusedBorderColor = MaterialTheme.colorScheme.primary
     )
 }
